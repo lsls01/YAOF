@@ -1,5 +1,5 @@
 {
-  "fingerprint": "2dbc4d8e8cbebadc2da01c4aa70d85b29f6a213a6027ce59b572efcb1a1dbabe",
+  "fingerprint": "323832cf3568d3e4a7ecf8fa15ca06bf7c8dbec9dada94c2b3d85d8a4e452376",
   "ib_archive": ".cache/imagebuilder/openwrt-imagebuilder-25.12.6-rockchip-armv8.Linux-x86_64.tar.zst",
   "images": [
     {
@@ -18,9 +18,9 @@
           "version": "25.12.6"
         }
       },
-      "name": "r5c-25.12.6-2dbc4d8e8cbe-ext4-sysupgrade.img.gz",
-      "sha256": "06a6e978aa2442071b29cf2fd3c32bb99313c62b7a9460847ce10c811769db9f",
-      "size": 100508890
+      "name": "r5c-25.12.6-323832cf3568-ext4-sysupgrade.img.gz",
+      "sha256": "cdeee3ebe087a1b4c56f7142ca80677bf0d3a0f5734289bf63d8918063108d14",
+      "size": 100524020
     },
     {
       "disk_bytes": 1140850688,
@@ -38,13 +38,13 @@
           "version": "25.12.6"
         }
       },
-      "name": "r5c-25.12.6-2dbc4d8e8cbe-squashfs-sysupgrade.img.gz",
-      "sha256": "22e4d5b9613c9072c5736afbd8ec74ae9ea349127ba142212f595feb4f2bb530",
-      "size": 78463302
+      "name": "r5c-25.12.6-323832cf3568-squashfs-sysupgrade.img.gz",
+      "sha256": "08188aadea0376b1e37b12cc6f8c08882bf48dba4d61ccdfc0dbce9f122cb643",
+      "size": 78474222
     }
   ],
   "inputs": {
-    "addon_sha": "c8fa96e7504fe2da1c9cfbd858d2fc08e329bcb2",
+    "addon_sha": "4e13b5c22b99e79733bf55b8c1a442eeb675d1f3",
     "cleanup_sha256": "be0a244178ee777913c15edff659bfb42ea5ead79d143c26661a44b83effb209",
     "device_packages": [
       "kmod-r8169",
@@ -90,7 +90,7 @@
         "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/video/packages.adb"
       },
       {
-        "sha256": "63c30a15673659887b92e7624b885376e8f923e8117c96410f5636fc0a27ec8c",
+        "sha256": "f7df5abdfdd5835560c310e5a2cfa71b99a39e73f9e5ef368385f8784431b8cd",
         "url": "https://qiusimons.github.io/OpenWrt-Add/aarch64_generic/packages.adb"
       }
     ],
@@ -116,11 +116,11 @@
     "CONFIG_XDP_SOCKETS": "n"
   },
   "source": {
-    "base_sha": "d64e8c5338a26d08cf051955b77e5104ec9491b3",
-    "tree": "153aeeac93e5fd04ed4ae1d9925dfbeacdda3300",
+    "base_sha": "608b1789d8f4ee06fea9014c08d61c9aa0056d8a",
+    "tree": "e7b566e9b54eb543f1b4427f6a56f0a01c29515e",
     "upstream_sha": "39c13c3c3fc252f82d17ebab582b76a96e819a40"
   },
-  "tag": "r5c-25.12.6-2dbc4d8e8cbe",
+  "tag": "r5c-25.12.6-323832cf3568",
   "verification": {
     "default_lan_in_rootfs": "192.168.100.1",
     "detached_btf_sha256": "159adcc88d1c12b47ea5a7c1c9f7092999726f029c0d2195cc1efa3ab15d8c8c",
