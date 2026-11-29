@@ -80,9 +80,10 @@ class VersionAndPolicyTests(unittest.TestCase):
         for name in ("build-info.json", "kernel.config", "packages.manifest", "release-notes.md", "sha256sums"):
             self.assertIn("incoming/" + name, upload)
 
-    def test_scheduled_check_runs_every_twelve_hours(self):
+    def test_scheduled_check_runs_weekly(self):
         workflow = (fw.ROOT / ".github/workflows/R5C-OpenWrt.yml").read_text()
-        self.assertIn("17 */12 * * *", workflow)
+        self.assertIn("17 3 * * 1", workflow)
+        self.assertNotIn("17 */12 * * *", workflow)
         self.assertNotIn("*/6", workflow)
 
     def test_test_only_changes_do_not_trigger_builds(self):
