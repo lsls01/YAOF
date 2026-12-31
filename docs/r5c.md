@@ -7,7 +7,7 @@
 - 公开仓库：`lsls01/YAOF`，发布分支为 `main`，上游为 `QiuSimons/YAOF` 的 `25.12` 分支。
 - 设备为 FriendlyElec NanoPi R5C，Profile 为 `friendlyarm_nanopi-r5c`，Target 为 `rockchip/armv8`。
 - 使用所选稳定系列的最新正式 OpenWrt ImageBuilder；不选 RC、snapshot，也不自动跨大版本。
-- 每 12 小时检查一次（UTC 00:17、12:17），支持手动检查及强制重建。
+- 每周检查一次（UTC 周一 03:17），支持手动检查及强制重建。
 - 默认 LAN 为 `192.168.100.1/24`。不改官方 LAN/WAN 端口定义，不覆盖保留配置升级时的现有地址。
 - 自动生成 ext4、squashfs 两种镜像，发布为 prerelease；不后台自动刷机。
 - 配置入口为 `profiles/r5c.json`；成功构建状态为本仓库 `.state/r5c.json`。

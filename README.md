@@ -42,11 +42,17 @@
 | **NanoPi R4S** | `rockchip/armv8` | `friendlyarm_nanopi-r4s` | `YAOF-nanopi-r4s-...` |
 | **NanoPi R5C** | `rockchip/armv8` | `friendlyarm_nanopi-r5c` | `r5c-<version>-<fingerprint>-<run>-<attempt>-...` |
 
+### 构建缓存与清理
+
+- 上游多设备工作流缓存官方 ImageBuilder 原始压缩包，按运行环境、Target/Subtarget 和完整 OpenWrt 版本精确匹配；R2S / R2C / R3S / R4S 共用 `rockchip/armv8` 缓存，X86 使用独立缓存。R5C 使用按 ImageBuilder SHA256 匹配的独立缓存。
+- 每轮上游构建结束后按 Git ref 和平台仅保留最近创建的一份 `ib-v1-` 缓存；本 fork 的 Cleaning 只保留手动入口，需要清理时手动运行。只处理 `ib-v1-` 前缀下已支持平台的缓存，本地 `.cache/imagebuilder/` 不自动清理（可用 `IB_CACHE_DIR` 指定目录）。
+- 其他保留策略（Artifact、工作流记录、Release 数量）以上游说明为准；R5C 的保留范围见 [R5C 维护说明](docs/r5c.md)。
+
 ### 固件下载与自动更新
 
 - 本仓库 fork 自 [QiuSimons/YAOF](https://github.com/QiuSimons/YAOF)，上游许可证与声明保留。
 - 下载自己设备对应的固件：[Releases](https://github.com/lsls01/YAOF/releases)。R5C 自动构建为 prerelease，不代表已通过实机验收。
-- [R5C firmware](https://github.com/lsls01/YAOF/actions/workflows/R5C-OpenWrt.yml) 每 6 小时检查一次；也可 Run workflow，勾选 `force_build` 强制重建。
+- [R5C firmware](https://github.com/lsls01/YAOF/actions/workflows/R5C-OpenWrt.yml) 每周检查一次；也可 Run workflow，勾选 `force_build` 强制重建。
 - 更新判断使用本仓库 `.state/r5c.json` 的成功构建指纹；软件源变化也会触发，不只比较 OpenWrt 版本号。
 - 固件内 `yaof-update check` 查询本仓库；`yaof-update download squashfs` 或 `yaof-update download ext4` 下载并校验，绝不后台自动刷机。
 - 内核边界、稳定性约束、升级方法及后续阶段见 [R5C 维护说明](docs/r5c.md)。维护或修改项目前先阅读 [AGENTS.md](AGENTS.md)；其他设备保留原有手动工作流。
