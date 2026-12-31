@@ -44,6 +44,28 @@ def fetch(url):
         return response.read()
 
 
+def download_archive(url, target, expected_sha256):
+    """Download a large archive, retrying truncated transfers and checksum mismatches."""
+    temporary = target.with_suffix(".tmp")
+    for attempt in range(1, 4):
+        try:
+            with request(url) as response, temporary.open("wb") as output:
+                announced = response.headers.get("Content-Length")
+                while chunk := response.read(1024 * 1024):
+                    output.write(chunk)
+            received = temporary.stat().st_size
+            if announced is not None and received != int(announced):
+                raise ValueError(f"truncated transfer ({received} of {announced} bytes)")
+            if file_digest(temporary) != expected_sha256:
+                raise ValueError("checksum mismatch")
+            temporary.replace(target)
+            return
+        except (OSError, ValueError) as error:
+            temporary.unlink(missing_ok=True)
+            print(f"Archive download attempt {attempt} failed: {error}")
+    raise ValueError("Unable to download a verified archive")
+
+
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
@@ -189,11 +211,7 @@ def check(force=False):
     archive = ROOT / ".cache/imagebuilder" / (resolved["ib_name"] + ".tar.zst")
     archive.parent.mkdir(parents=True, exist_ok=True)
     if not archive.exists():
-        temporary = archive.with_suffix(".tmp")
-        with request(resolved["ib_url"]) as response, temporary.open("wb") as output:
-            while chunk := response.read(1024 * 1024):
-                output.write(chunk)
-        temporary.replace(archive)
+        download_archive(resolved["ib_url"], archive, resolved["ib_sha256"])
     if file_digest(archive) != resolved["ib_sha256"]:
         archive.unlink()
         raise ValueError("ImageBuilder checksum mismatch; refusing cached or downloaded input")

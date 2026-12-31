@@ -19,6 +19,26 @@ fw = importlib.util.module_from_spec(spec)
 loader.exec_module(fw)
 
 
+class FakeResponse:
+    def __init__(self, body, announced=None):
+        self.body = body
+        self.offset = 0
+        length = len(body) if announced is None else announced
+        self.headers = {"Content-Length": str(length)}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self, size=-1):
+        end = self.offset + size if size >= 0 else None
+        chunk = self.body[self.offset:end]
+        self.offset += len(chunk)
+        return chunk
+
+
 class VersionAndPolicyTests(unittest.TestCase):
     def test_latest_is_numeric_and_excludes_other_series_and_rc(self):
         listing = ''.join(f'href="{v}/"' for v in ["25.12.9", "25.12.10", "26.1.0", "25.12.11-rc1"])
@@ -298,6 +318,24 @@ class RepositoryStateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fw.check()
         self.assertFalse(self.archive.exists())
+
+    def test_truncated_archive_download_is_retried(self):
+        body = b"complete archive"
+        responses = [FakeResponse(body, announced=len(body) + 10), FakeResponse(body)]
+        with patch.object(fw, "request", side_effect=responses) as request_mock:
+            fw.download_archive("https://example.invalid/ib", self.archive, fw.digest(body))
+        self.assertEqual(request_mock.call_count, 2)
+        self.assertEqual(self.archive.read_bytes(), body)
+        self.assertFalse(self.archive.with_suffix(".tmp").exists())
+
+    def test_checksum_mismatch_download_retries_and_leaves_no_archive(self):
+        self.archive.unlink()
+        with patch.object(fw, "request", side_effect=lambda url: FakeResponse(b"wrong data")) as request_mock:
+            with self.assertRaises(ValueError):
+                fw.download_archive("https://example.invalid/ib", self.archive, fw.digest(b"expected"))
+        self.assertEqual(request_mock.call_count, 3)
+        self.assertFalse(self.archive.exists())
+        self.assertFalse(self.archive.with_suffix(".tmp").exists())
 
 
 class PublicationTests(unittest.TestCase):
