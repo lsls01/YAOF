@@ -374,6 +374,12 @@ def verify():
         raise ValueError("The repository-owned firmware version descriptor is missing or modified")
     if (root / "usr/bin/yaof-update").read_bytes() != (ROOT / "files/usr/bin/yaof-update").read_bytes():
         raise ValueError("The repository-owned update checker is missing or modified")
+    for relative in ("usr/share/luci/menu.d/luci-app-yaof-update.json",
+                     "usr/share/rpcd/acl.d/luci-app-yaof-update.json",
+                     "www/luci-static/resources/view/yaof-update/overview.js"):
+        target = root / relative
+        if not target.is_file() or target.read_bytes() != (ROOT / "files" / relative).read_bytes():
+            raise ValueError("The repository-owned LuCI update page is missing or modified")
     btf = root / "usr/lib/debug/boot/vmlinux"
     if not btf.is_file() or btf.read_bytes()[:2] != b"\x9f\xeb":
         raise ValueError("Detached BTF is absent or invalid")

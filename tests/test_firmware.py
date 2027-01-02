@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -92,6 +93,50 @@ class VersionAndPolicyTests(unittest.TestCase):
             executable.write_text(script.replace(". /lib/functions/uci-defaults.sh", f'. "{library}"'))
             result = subprocess.check_output(["sh", str(executable)], text=True).splitlines()
             self.assertEqual(result, ["update", f"lan ipaddr {fw.config()['lan_address']} netmask 255.255.255.0", "flush"])
+
+    def test_luci_update_page_wiring(self):
+        menu = json.loads((fw.ROOT / "files/usr/share/luci/menu.d/luci-app-yaof-update.json").read_text())
+        entry = menu["admin/system/yaof-update"]
+        self.assertEqual(entry["action"], {"type": "view", "path": "yaof-update/overview"})
+        self.assertIn("luci-app-yaof-update", entry["depends"]["acl"])
+        acl = json.loads((fw.ROOT / "files/usr/share/rpcd/acl.d/luci-app-yaof-update.json").read_text())
+        group = acl["luci-app-yaof-update"]
+        self.assertEqual(group["read"]["file"]["/etc/yaof-release.json"], ["read"])
+        self.assertIn("exec", group["read"]["file"]["/usr/bin/yaof-update"])
+        for command in ("/sbin/sysupgrade /tmp/r5c-*-sysupgrade.img.gz",
+                        "/sbin/sysupgrade -n /tmp/r5c-*-sysupgrade.img.gz"):
+            self.assertEqual(group["write"]["file"][command], ["exec"])
+        view = (fw.ROOT / "files/www/luci-static/resources/view/yaof-update/overview.js").read_text(encoding="utf-8")
+        for needle in ("/usr/bin/yaof-update", "download-bg", "download-status",
+                       "/sbin/sysupgrade", "192.168.100.1"):
+            self.assertIn(needle, view)
+
+    def test_update_checker_accepts_deterministic_and_forced_tags(self):
+        script = (fw.ROOT / "files/usr/bin/yaof-update").read_text()
+        match = re.search(r"printf '%s\\n' \"\$tag\" \| grep -Eq '([^']+)'", script)
+        self.assertIsNotNone(match)
+        pattern = match.group(1)
+        for tag in ("r5c-25.12.7-a8c749683a17", "r5c-25.12.7-a8c749683a17-12345-2"):
+            self.assertRegex(tag, "^" + pattern + "$")
+        for tag in ("r5c-25.12.7-a8c749683a17-12345", "r5c-25.12.7-A8C749683A17",
+                    "r5c-25.12.7-a8c749683a17;echo unsafe"):
+            self.assertNotRegex(tag, "^" + pattern + "$")
+
+    def test_update_checker_download_status_states(self):
+        script = (fw.ROOT / "files/usr/bin/yaof-update").read_text()
+        with tempfile.TemporaryDirectory() as temp:
+            state_dir = Path(temp) / "state"
+            executable = Path(temp) / "yaof-update"
+            executable.write_text(script.replace("/tmp/yaof-update-download", state_dir.as_posix()))
+            self.assertEqual(
+                subprocess.check_output(["sh", str(executable), "download-status"], text=True).strip(), "idle")
+            state_dir.mkdir()
+            (state_dir / "status").write_text("0\n")
+            self.assertEqual(
+                subprocess.check_output(["sh", str(executable), "download-status"], text=True).strip(), "done")
+            (state_dir / "status").write_text("7\n")
+            self.assertEqual(
+                subprocess.check_output(["sh", str(executable), "download-status"], text=True).strip(), "failed 7")
 
     def test_public_release_uploads_every_checksummed_sidecar(self):
         workflow = (fw.ROOT / ".github/workflows/R5C-OpenWrt.yml").read_text()

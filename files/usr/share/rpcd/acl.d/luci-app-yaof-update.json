@@ -1,0 +1,25 @@
+{
+	"luci-app-yaof-update": {
+		"description": "Grant access to YAOF update check, download and flash actions",
+		"read": {
+			"file": {
+				"/etc/yaof-release.json": [ "read" ],
+				"/tmp/yaof-update-download/log": [ "read" ],
+				"/usr/bin/yaof-update": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "read", "exec" ]
+			}
+		},
+		"write": {
+			"file": {
+				"/sbin/sysupgrade /tmp/r5c-*-sysupgrade.img.gz": [ "exec" ],
+				"/sbin/sysupgrade -n /tmp/r5c-*-sysupgrade.img.gz": [ "exec" ],
+				"/usr/bin/yaof-update": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ]
+			}
+		}
+	}
+}

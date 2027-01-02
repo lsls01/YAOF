@@ -59,7 +59,7 @@ git diff "upstream/$upstream_branch" -- profiles/packages.common profiles/packag
 | Rockchip 风扇 | `kmod-hwmon-pwmfan` | 沿用平台清单，不代表 R5C 的具体风扇硬件或控制已经验收 |
 | x86 扩展 | Intel/Realtek/Mellanox NIC、虚拟网卡、i915、BBR3 | 保留上游手动配置，不把 x86 包或 Intel 专属优化当成 R5C 能力 |
 
-`dnsmasq-full` 替换默认 dnsmasq；上游清单排除了 Attended Sysupgrade 相关入口。R5C 自有更新入口查询本仓库成功状态，不能改回按上游固件 Release 或 GitHub latest 接口盲目判断。
+`dnsmasq-full` 替换默认 dnsmasq；上游清单排除了 Attended Sysupgrade 相关入口。R5C 自有更新入口（`yaof-update` 与 `files/` overlay 的 LuCI 更新页）查询本仓库成功状态，不能改回按上游固件 Release 或 GitHub latest 接口盲目判断。
 
 ## 优化实现对齐表
 

@@ -139,7 +139,7 @@ yaof-update download ext4
 3. 保持现有文件系统，不随意跨 ext4/squashfs 切换。
 4. 使用命令输出给出的镜像路径，显式执行 `sysupgrade /tmp/<image>.img.gz`。不要使用强制忽略兼容检查的选项。`sysupgrade -T <image>` 只测试兼容性，不写盘也不重启；真正写入用 `sysupgrade <image>`，跨发行版或需要干净配置时加 `-n`（不保留配置）。
 
-LuCI 的系统刷写页可手动上传本地镜像；清单排除了 attendedsysupgrade，没有联网检查更新或一键在线升级入口。
+LuCI 的“系统 → YAOF 更新”页（由 `files/` overlay 提供）支持检查更新、后台下载并校验镜像，以及确认后调用 sysupgrade 刷写；清单仍排除 attendedsysupgrade，不提供第三方在线构建服务。CLI 下载仍只校验不刷机，网页刷写必须在确认对话框中显式确认，并可选是否用 `-n` 清空配置。
 
 首次迁移建议先通过 microSD 验证，确认后再考虑 eMMC；FriendlyWrt 等系统的存储布局和 bootloader 不应假定与 OpenWrt 相同。
 

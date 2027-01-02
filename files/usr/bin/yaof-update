@@ -1,10 +1,54 @@
 #!/bin/sh
 set -eu
 
+usage() {
+    echo 'Usage: yaof-update [check | download ext4 | download squashfs]' >&2
+}
+
 command=${1:-check}
 case "$command" in
     check|download) ;;
-    *) echo 'Usage: yaof-update [check | download ext4 | download squashfs]' >&2; exit 1 ;;
+    download-bg)
+        filesystem=${2:-}
+        case "$filesystem" in
+            ext4|squashfs) ;;
+            *) echo 'Select ext4 or squashfs explicitly; filesystem changes require care.' >&2; exit 1 ;;
+        esac
+        state_dir=/tmp/yaof-update-download
+        if [ ! -s "$state_dir/status" ] && [ -s "$state_dir/pid" ] && kill -0 "$(cat "$state_dir/pid")" 2>/dev/null; then
+            echo 'A download is already running.' >&2
+            exit 1
+        fi
+        rm -rf "$state_dir"
+        mkdir -m 700 "$state_dir"
+        self=$0
+        case "$self" in
+            /*) ;;
+            *) self="$(cd "$(dirname "$self")" && pwd)/$(basename "$self")" ;;
+        esac
+        (
+            rc=0
+            "$self" download "$filesystem" || rc=$?
+            printf '%s\n' "$rc" > "$state_dir/status.tmp"
+            mv "$state_dir/status.tmp" "$state_dir/status"
+        ) > "$state_dir/log" 2>&1 &
+        printf '%s\n' "$!" > "$state_dir/pid"
+        echo "Download started in background: $filesystem"
+        exit 0
+        ;;
+    download-status)
+        state_dir=/tmp/yaof-update-download
+        if [ -s "$state_dir/status" ]; then
+            rc=$(cat "$state_dir/status")
+            if [ "$rc" = '0' ]; then echo 'done'; else echo "failed $rc"; fi
+        elif [ -s "$state_dir/pid" ] && kill -0 "$(cat "$state_dir/pid")" 2>/dev/null; then
+            echo 'running'
+        else
+            echo 'idle'
+        fi
+        exit 0
+        ;;
+    *) usage; exit 1 ;;
 esac
 
 release=/etc/yaof-release.json
@@ -27,7 +71,7 @@ tag=$(jsonfilter -i "$work/state.json" -e '@.tag')
 profile=$(jsonfilter -i "$work/state.json" -e '@.inputs.profile')
 [ "$profile" = 'friendlyarm_nanopi-r5c' ] || { echo 'Unexpected release profile.' >&2; exit 1; }
 printf '%s\n' "$latest" | grep -Eq '^[0-9a-f]{64}$' || exit 1
-printf '%s\n' "$tag" | grep -Eq '^r5c-[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{12}-[0-9]+-[0-9]+$' || exit 1
+printf '%s\n' "$tag" | grep -Eq '^r5c-[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{12}(-[0-9]+-[0-9]+)?$' || exit 1
 
 if [ "$current" = "$latest" ]; then
     echo "Already current: $tag (same build inputs)."

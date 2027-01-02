@@ -1,0 +1,13 @@
+{
+	"admin/system/yaof-update": {
+		"title": "YAOF 更新",
+		"order": 75,
+		"action": {
+			"type": "view",
+			"path": "yaof-update/overview"
+		},
+		"depends": {
+			"acl": [ "luci-app-yaof-update" ]
+		}
+	}
+}
