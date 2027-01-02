@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a8c749683a17fc89a179c0b65397d0a41f98ebfda0150ac2f2a3c46d6dc5659e",
+  "fingerprint": "fa27fd74d43e14eb36284648c2f471b1dd5624723f6ad5991884cc25cef41f4d",
   "ib_archive": ".cache/imagebuilder/openwrt-imagebuilder-25.12.7-rockchip-armv8.Linux-x86_64.tar.zst",
   "images": [
     {
@@ -18,9 +18,9 @@
           "version": "25.12.7"
         }
       },
-      "name": "r5c-25.12.7-a8c749683a17-ext4-sysupgrade.img.gz",
-      "sha256": "e34b64ffeac37efcbbf5daa85ec354495acc6d492f0124325922e841264d26d7",
-      "size": 119279593
+      "name": "r5c-25.12.7-fa27fd74d43e-ext4-sysupgrade.img.gz",
+      "sha256": "add85c5dadc7f09da71b8fe4d6f279c44a9457fd3b0f2639ad6524969737c444",
+      "size": 119354377
     },
     {
       "disk_bytes": 1140850688,
@@ -38,13 +38,13 @@
           "version": "25.12.7"
         }
       },
-      "name": "r5c-25.12.7-a8c749683a17-squashfs-sysupgrade.img.gz",
-      "sha256": "7c7b573f29d56f0fbd1f8572c9d5cdfd02d15fd6874446e046a89d92cde463e8",
-      "size": 93130758
+      "name": "r5c-25.12.7-fa27fd74d43e-squashfs-sysupgrade.img.gz",
+      "sha256": "79a2476a6d7aecc063eafac86b74bdaa141efcc0e3880a54f2eb8d65feb8d115",
+      "size": 93189605
     }
   ],
   "inputs": {
-    "addon_sha": "1f0a89d4c81a41880b2c5e86d0db260333d261ae",
+    "addon_sha": "1db8767bc8c1504b8c43d6f1f66d4adf9d1d443d",
     "cleanup_sha256": "be0a244178ee777913c15edff659bfb42ea5ead79d143c26661a44b83effb209",
     "device_packages": [
       "kmod-r8169",
@@ -90,7 +90,7 @@
         "url": "https://downloads.openwrt.org/releases/25.12.7/packages/aarch64_generic/video/packages.adb"
       },
       {
-        "sha256": "fe18ceab3a73679e92c06ee03cd120961e418c31f2a475e1a20ae399ea0144da",
+        "sha256": "4ad5663795b9c350c418be58466e3e5e1d7954acb4d30a450bf65140a0304b75",
         "url": "https://qiusimons.github.io/OpenWrt-Add/aarch64_generic/packages.adb"
       }
     ],
@@ -98,7 +98,7 @@
     "kernel_version": "6.12.122",
     "lan_address": "192.168.100.1",
     "profile": "friendlyarm_nanopi-r5c",
-    "recipe_sha256": "746b4d6cdb6a300160d8360cedd02348e76c6aa7f51e36cd93fa5828cc532925",
+    "recipe_sha256": "4c1c9a3e7112c03c8fd9cb734c4a8ef92d2e99360f7702adad2a4e6ab10e9d62",
     "upstream_sha": "cabe88e4112c0ff1096c0277f9147bbb70bba7d1",
     "version": "25.12.7"
   },
@@ -116,11 +116,11 @@
     "CONFIG_XDP_SOCKETS": "n"
   },
   "source": {
-    "base_sha": "b768a680505b67fee8a1080dc7cb15f2c24c0954",
-    "tree": "0d063be27bfc719c355cf8b17e2f907fd3c1163d",
+    "base_sha": "35ea33741ac039557970711cf930320fc252c1fc",
+    "tree": "52f131be965f5141c190649db109498414b4b867",
     "upstream_sha": "cabe88e4112c0ff1096c0277f9147bbb70bba7d1"
   },
-  "tag": "r5c-25.12.7-a8c749683a17",
+  "tag": "r5c-25.12.7-fa27fd74d43e",
   "verification": {
     "default_lan_in_rootfs": "192.168.100.1",
     "detached_btf_sha256": "23c772f4566d8dd79f7362b59409ab6dae9a7b48d188cde5d2f119f5345d4876",
