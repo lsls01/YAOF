@@ -137,9 +137,20 @@ yaof-update download ext4
 1. 先备份设置，并确认供电、存储和恢复方式。
 2. 阅读对应 Release 的验证范围；首阶段自动产物尚无实机验收保证。
 3. 保持现有文件系统，不随意跨 ext4/squashfs 切换。
-4. 使用命令输出给出的镜像路径，显式执行 `sysupgrade /tmp/<image>.img.gz`。不要使用强制忽略兼容检查的选项。
+4. 使用命令输出给出的镜像路径，显式执行 `sysupgrade /tmp/<image>.img.gz`。不要使用强制忽略兼容检查的选项。`sysupgrade -T <image>` 只测试兼容性，不写盘也不重启；真正写入用 `sysupgrade <image>`，跨发行版或需要干净配置时加 `-n`（不保留配置）。
+
+LuCI 的系统刷写页可手动上传本地镜像；清单排除了 attendedsysupgrade，没有联网检查更新或一键在线升级入口。
 
 首次迁移建议先通过 microSD 验证，确认后再考虑 eMMC；FriendlyWrt 等系统的存储布局和 bootloader 不应假定与 OpenWrt 相同。
+
+### eMMC 与 bootloader
+
+- R5C 产物是含 mainline U-Boot 的完整盘镜像：`u-boot-rockchip.bin` 写 sector `0x40`，前 32 MiB 为 U-Boot 保留区，GPT 与 boot/rootfs 分区从 32 MiB 开始。
+- 写入 eMMC 必须整盘写入解压后的 `.img`（`dd if=<image>.img of=/dev/<emmc-disk> bs=4M conv=fsync`，设备名用 `lsblk` 确认，不写死 `mmcblkX`），或用 Maskrom 的 EraseAll 清空 eMMC 后整盘刷写。只写分区会保留 FriendlyElec 的 loader/u-boot，形成首次能启动、重启后引导失败的混合 bootloader 状态。
+- 已通过整盘镜像安装在 eMMC 上的 OpenWrt 系系统（如 iStoreOS）使用同一套 mainline U-Boot 布局，可在其内直接 sysupgrade（跨发行版加 `-n`），不需要再清 bootloader。
+- OpenWrt 内 sysupgrade 在分区表一致时只写 boot/rootfs、不重写 U-Boot 区；分区表变化或传 `-p` 时整盘 dd。在 microSD 启动的 OpenWrt 内执行 sysupgrade 写的是 SD 卡而非 eMMC。
+- 用官方 TF 卡系统启动不会写 eMMC；不要用其页面升级写 OpenWrt 镜像，而是整盘 dd 到 eMMC。若 eMMC 上的旧 bootloader 仍有效，设备可能优先从 eMMC 启动；需要恢复 microSD 启动时按住 Mask 键上电约 3 秒进入 Maskrom，再用 RKDevTool 或 upgrade_tool 擦除 eMMC。
+- bootloader 冲突发生在 Linux 加载之前，首次刷入又由旧系统执行，新固件的启动脚本无法修复，只能靠写入步骤避免。
 
 ## 管理地址
 
